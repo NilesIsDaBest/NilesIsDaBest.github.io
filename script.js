@@ -45,8 +45,17 @@ function describeArc(cx, cy, r, startDeg, endDeg) {
   return `M ${sx.toFixed(2)} ${sy.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${ex.toFixed(2)} ${ey.toFixed(2)}`;
 }
 
-// Show 8:00 AM–12:00 PM PT morning overlap window mapped onto the clock face
+// Show 8:00 AM–5:00 PM PT overlap arc mapped cleanly onto the 12-hour dial in IST? Wait: keep PT clock-face reference arc for 8:00–12:00 PT core morning overlap
 document.getElementById('overlap-arc').setAttribute('d', describeArc(90, 90, 66, 240, 360));
+
+const dialInteractive = document.getElementById('dial-interactive');
+const clockScrubber = document.getElementById('clock-scrubber');
+const clockResetBtn = document.getElementById('clock-reset');
+const dialHint = document.getElementById('dial-hint');
+
+let previewOffsetMin = 0; // 0 = live real-time
+let isDraggingDial = false;
+let prevDialAngle = null;
 
 function partsInZone(date, timeZone) {
   const fmt = new Intl.DateTimeFormat('en-GB', {
@@ -61,16 +70,26 @@ function partsInZone(date, timeZone) {
     map[part.type] = Number(part.value);
   }
   const h = map.hour % 24;
-  return { h, m: map.minute, s: map.second, str: `${String(h).padStart(2, '0')}:${String(map.minute).padStart(2, '0')}` };
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  return {
+    h,
+    m: map.minute,
+    s: map.second,
+    ampm,
+    str: `${String(h).padStart(2, '0')}:${String(map.minute).padStart(2, '0')}`,
+  };
 }
 
 function updateClocks() {
   const now = new Date();
-  const ist = partsInZone(now, 'Asia/Kolkata');
-  const pt = partsInZone(now, 'America/Los_Angeles');
+  const displayDate = previewOffsetMin === 0 ? now : new Date(now.getTime() + previewOffsetMin * 60_000);
+  const ist = partsInZone(displayDate, 'Asia/Kolkata');
+  const pt = partsInZone(displayDate, 'America/Los_Angeles');
 
   document.getElementById('ist-time').textContent = ist.str;
+  document.getElementById('ist-ampm').textContent = ist.ampm;
   document.getElementById('pt-time').textContent = pt.str;
+  document.getElementById('pt-ampm').textContent = pt.ampm;
 
   const secDeg = ist.s * 6;
   const minDeg = ist.m * 6 + ist.s * 0.1;
@@ -82,21 +101,96 @@ function updateClocks() {
   document.getElementById('ist-hour-hand').style.transform = `rotate(${hourDeg}deg)`;
   document.getElementById('pt-hour-hand').style.transform = `rotate(${ptHourDeg}deg)`;
 
+  // Keep overlap badge accurate for both live and scrubbed preview times
   const chip = document.getElementById('overlap-status');
   const inOverlap = pt.h >= 8 && pt.h < 17;
   if (inOverlap) {
     chip.className = 'overlap-chip active';
-    chip.textContent = '● IN US PT OVERLAP';
+    chip.textContent = previewOffsetMin === 0 ? '● IN US PT OVERLAP' : '● OVERLAP WINDOW';
   } else {
     const ptMins = pt.h * 60 + pt.m;
-    const targetMins = 8 * 60;
-    const waitMins = (targetMins - ptMins + 1440) % 1440;
+    const waitMins = (8 * 60 - ptMins + 1440) % 1440;
     const wh = Math.floor(waitMins / 60);
     const wm = waitMins % 60;
     chip.className = 'overlap-chip';
     chip.textContent = `Overlap in ${wh}h ${wm}m`;
   }
+
+  const isPreview = previewOffsetMin !== 0;
+  clockResetBtn.hidden = !isPreview;
+  dialInteractive.setAttribute('aria-valuenow', String(((previewOffsetMin % 1440) + 1440) % 1440));
+  if (isPreview) {
+    const sign = previewOffsetMin > 0 ? '+' : '−';
+    const abs = Math.abs(previewOffsetMin);
+    const oh = Math.floor(abs / 60);
+    const om = abs % 60;
+    dialHint.textContent = `Preview ${sign}${oh}h ${String(om).padStart(2, '0')}m from now`;
+  } else {
+    dialHint.textContent = 'Drag dial to explore overlap';
+  }
 }
+
+function setOffset(mins) {
+  previewOffsetMin = Math.max(0, Math.min(1440, Math.round(mins)));
+  clockScrubber.value = String(previewOffsetMin);
+  updateClocks();
+}
+
+clockScrubber.addEventListener('input', (e) => {
+  setOffset(Number(e.target.value));
+});
+
+clockResetBtn.addEventListener('click', () => {
+  setOffset(0);
+  showToast('Back to live IST ↔ PT time');
+});
+
+function getPointerAngle(clientX, clientY) {
+  const rect = dialInteractive.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  return (Math.atan2(clientY - cy, clientX - cx) * 180) / Math.PI + 90;
+}
+
+dialInteractive.addEventListener('pointerdown', (e) => {
+  isDraggingDial = true;
+  prevDialAngle = getPointerAngle(e.clientX, e.clientY);
+  dialInteractive.setPointerCapture(e.pointerId);
+});
+
+dialInteractive.addEventListener('pointermove', (e) => {
+  if (!isDraggingDial || prevDialAngle === null) return;
+  const angle = getPointerAngle(e.clientX, e.clientY);
+  let delta = angle - prevDialAngle;
+  if (delta > 180) delta -= 360;
+  if (delta < -180) delta += 360;
+  prevDialAngle = angle;
+  // 1 full revolution = 12 hours (720 min) -> 2 min per degree
+  const next = previewOffsetMin + delta * 2;
+  previewOffsetMin = Math.round(((next % 1440) + 1440) % 1440);
+  clockScrubber.value = String(previewOffsetMin);
+  updateClocks();
+});
+
+function stopDialDrag() {
+  isDraggingDial = false;
+  prevDialAngle = null;
+}
+dialInteractive.addEventListener('pointerup', stopDialDrag);
+dialInteractive.addEventListener('pointercancel', stopDialDrag);
+
+dialInteractive.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    setOffset((previewOffsetMin + 30) % 1440);
+  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+    e.preventDefault();
+    setOffset((previewOffsetMin - 30 + 1440) % 1440);
+  } else if (e.key === '0' || e.key.toLowerCase() === 'r') {
+    setOffset(0);
+  }
+});
+
 updateClocks();
 setInterval(updateClocks, 1000);
 

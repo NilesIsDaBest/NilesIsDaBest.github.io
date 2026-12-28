@@ -75,33 +75,40 @@
         </section>
 
         <!-- Live Dual-Timezone Overlap Clock Dial -->
-        <section class="tile clock-tile span-4" aria-label="Live Nashik and San Francisco clocks">
+        <section class="tile clock-tile span-4" aria-label="Interactive Nashik and San Francisco clocks">
           <div class="clock-meta">
             <div class="tz-block">
-              <span class="tz-label">NASHIK IST</span>
+              <span class="tz-label">NASHIK IST <span class="tz-sub" id="ist-ampm"></span></span>
               <span class="tz-time mono" id="ist-time">--:--</span>
             </div>
             <div class="tz-block tz-bottom">
-              <span class="tz-label">SAN FRANCISCO PT</span>
+              <span class="tz-label">SAN FRANCISCO PT <span class="tz-sub" id="pt-ampm"></span></span>
               <span class="tz-time mono" id="pt-time">--:--</span>
-              <span class="overlap-chip" id="overlap-status">Checking overlap…</span>
+              <div class="clock-chip-row">
+                <span class="overlap-chip" id="overlap-status">Checking overlap…</span>
+                <button type="button" class="live-reset-btn" id="clock-reset" hidden>↺ Live</button>
+              </div>
             </div>
           </div>
 
-          <div class="dial-wrap">
-            <svg viewBox="0 0 180 180" class="dial-svg" role="img" aria-label="Analog clock dial with US overlap arc">
-              <circle cx="90" cy="90" r="82" class="dial-face" />
-              <g id="dial-ticks"></g>
-              <!-- US Pacific overlap arc (approx 8AM–5PM PT shown on 12h face, updated dynamically) -->
-              <circle cx="90" cy="90" r="66" class="dial-track" />
-              <path id="overlap-arc" class="dial-arc" fill="none" />
-              <!-- Clock hands (live IST & subtle PT reference hand) -->
-              <line id="pt-hour-hand" x1="90" y1="90" x2="90" y2="52" class="hand pt-hand" />
-              <line id="ist-hour-hand" x1="90" y1="90" x2="90" y2="48" class="hand hour-hand" />
-              <line id="ist-min-hand" x1="90" y1="90" x2="90" y2="30" class="hand min-hand" />
-              <line id="ist-sec-hand" x1="90" y1="90" x2="90" y2="24" class="hand sec-hand" />
-              <circle cx="90" cy="90" r="4.5" class="dial-pin" />
-            </svg>
+          <div class="dial-col">
+            <div class="dial-wrap interactive-dial" id="dial-interactive" role="slider" tabindex="0" aria-label="Drag clock dial or use arrow keys to preview overlap hours" aria-valuemin="0" aria-valuemax="1440" aria-valuenow="0">
+              <svg viewBox="0 0 180 180" class="dial-svg" aria-hidden="true">
+                <circle cx="90" cy="90" r="82" class="dial-face" />
+                <g id="dial-ticks"></g>
+                <circle cx="90" cy="90" r="66" class="dial-track" />
+                <path id="overlap-arc" class="dial-arc" fill="none" />
+                <line id="pt-hour-hand" x1="90" y1="90" x2="90" y2="52" class="hand pt-hand" />
+                <line id="ist-hour-hand" x1="90" y1="90" x2="90" y2="48" class="hand hour-hand" />
+                <line id="ist-min-hand" x1="90" y1="90" x2="90" y2="30" class="hand min-hand" />
+                <line id="ist-sec-hand" x1="90" y1="90" x2="90" y2="24" class="hand sec-hand" />
+                <circle cx="90" cy="90" r="4.5" class="dial-pin" />
+              </svg>
+            </div>
+            <div class="dial-scrubber-wrap">
+              <input type="range" id="clock-scrubber" class="clock-scrubber" min="0" max="1440" step="15" value="0" aria-label="Scrub time offset in minutes" />
+              <span class="dial-hint mono" id="dial-hint">Drag dial to explore overlap</span>
+            </div>
           </div>
         </section>
 
