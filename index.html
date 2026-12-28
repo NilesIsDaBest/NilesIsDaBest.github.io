@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Neelsai T R — AI Coding & Agent Systems Portfolio</title>
+    <meta
+      name="description"
+      content="Portfolio of Neelsai T R — building reliable AI coding agents, LLM evaluation suites, automation workflows, and full-stack developer tools."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="bg-glow" aria-hidden="true"></div>
+
+    <header class="nav-wrap">
+      <nav class="nav container">
+        <a href="#top" class="brand">
+          <span class="brand-dot"></span>
+          <span>Neelsai T R</span>
+        </a>
+        <div class="nav-links">
+          <a href="#projects">Projects</a>
+          <a href="#workflow">How I Work</a>
+          <a href="#stack">Stack</a>
+          <a href="#contact" class="nav-cta">Connect</a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="top" class="container">
+      <section class="hero">
+        <div class="status-pill">
+          <span class="pulse"></span>
+          Available · India (IST) · Flexible US Pacific Time Overlap
+        </div>
+        <h1>
+          Building AI agents &amp; tools that
+          <span class="grad">actually stay reliable</span> after launch.
+        </h1>
+        <p class="hero-sub">
+          I turn rough product ideas into working prototypes, automations, and verifiable AI coding
+          workflows — combining fast AI-assisted development with real sandboxing, testing,
+          debugging, and documentation.
+        </p>
+        <div class="hero-actions">
+          <a href="#projects" class="btn primary">Explore Projects</a>
+          <a href="https://github.com/NilesIsDaBest" target="_blank" rel="noreferrer" class="btn ghost">
+            GitHub Profile ↗
+          </a>
+          <a href="https://www.linkedin.com/in/neelsai-t-r/" target="_blank" rel="noreferrer" class="btn ghost">
+            LinkedIn ↗
+          </a>
+        </div>
+
+        <div class="hero-metrics">
+          <div class="metric">
+            <div class="metric-val">7+</div>
+            <div class="metric-label">Public repos &amp; unified suites</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">FastAPI + React</div>
+            <div class="metric-label">Full-stack SSE control planes</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">Test-First</div>
+            <div class="metric-label">Repro gates, rollback &amp; evals</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">IST ↔ PT</div>
+            <div class="metric-label">Ready for US team overlap</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="projects" class="section">
+        <div class="section-head">
+          <div>
+            <h2>Selected Work</h2>
+            <p class="section-sub">Public open-source systems built to ship fast and survive debugging.</p>
+          </div>
+          <div class="filters" role="group" aria-label="Filter projects">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="flagship">Flagship</button>
+            <button class="filter-btn" data-filter="suite">AI Suites</button>
+            <button class="filter-btn" data-filter="app">Web App</button>
+          </div>
+        </div>
+
+        <div class="project-grid">
+          <article class="card featured" data-category="flagship">
+            <div class="card-top">
+              <span class="tag indigo">Flagship · Full-Stack</span>
+              <span class="tag subtle">Python · React/TS · SSE</span>
+            </div>
+            <h3>ControlPlane</h3>
+            <p>
+              Real-time command center for autonomous AI coding agents. Streams live execution events
+              over Server-Sent Events with refresh replay, color-coded unified diff inspection,
+              SQLite run history with search/filters, a <strong>Trace Flamegraph</strong> view, and
+              an integrated <strong>Eval Studio</strong> (prompt A/B diffs, hybrid RAG benchmarks,
+              and groundedness checks).
+            </p>
+            <ul class="highlights">
+              <li>Verified with automated FastAPI tests + live Chrome DevTools QA (0 console errors).</li>
+              <li>Clean dark-mode UI built with React, Vite, and TypeScript served directly by FastAPI.</li>
+            </ul>
+            <div class="card-links">
+              <a href="https://github.com/NilesIsDaBest/control-plane" target="_blank" rel="noreferrer">View Source ↗</a>
+            </div>
+          </article>
+
+          <article class="card featured" data-category="flagship">
+            <div class="card-top">
+              <span class="tag cyan">Flagship · AI Agent</span>
+              <span class="tag subtle">Python · AST · OpenRouter</span>
+            </div>
+            <h3>PatchPilot</h3>
+            <p>
+              Repro-first autonomous issue-to-verified-PR engine. Slices oversized repositories into
+              AST function windows within a strict token budget, requires a generated reproduction
+              test to <em>fail before patching</em>, applies targeted search/replace edits inside an
+              isolated sandbox, rolls back regressions, and scores diff risk (0–100).
+            </p>
+            <ul class="highlights">
+              <li>Hardened on live OpenRouter free-tier APIs: handles null reasoning outputs, trailing prose JSON, and 429 fallback chains.</li>
+              <li>Refuses to claim success unless verification passes cleanly.</li>
+            </ul>
+            <div class="card-links">
+              <a href="https://github.com/NilesIsDaBest/patch-pilot" target="_blank" rel="noreferrer">View Source ↗</a>
+            </div>
+          </article>
+
+          <article class="card" data-category="suite">
+            <div class="card-top">
+              <span class="tag subtle">AI Suite</span>
+              <span class="tag subtle">CLI · SQLite · Security</span>
+            </div>
+            <h3>agent-forge</h3>
+            <p>
+              Unified multi-agent coding toolkit combining a self-healing Architect/Builder/Debugger
+              loop, a tool-calling security firewall (allowlists, path guards, rate limits, secret
+              redaction), an HTML flamegraph tracer, and a SQLite semantic/exact prompt cache.
+            </p>
+            <div class="card-links">
+              <a href="https://github.com/NilesIsDaBest/agent-forge" target="_blank" rel="noreferrer">View Source ↗</a>
+            </div>
+          </article>
+
+          <article class="card" data-category="suite">
+            <div class="card-top">
+              <span class="tag subtle">AI Suite</span>
+              <span class="tag subtle">RAG · Evals · Routing</span>
+            </div>
+            <h3>eval-studio</h3>
+            <p>
+              Unified LLM evaluation and routing harness covering synthetic Q&amp;A / adversarial
+              dataset generation, prompt A/B regression testing, hybrid BM25 + TF-IDF + RRF retrieval
+              benchmarking, citation/numeric hallucination checks, and cost-saving model routing.
+            </p>
+            <div class="card-links">
+              <a href="https://github.com/NilesIsDaBest/eval-studio" target="_blank" rel="noreferrer">View Source ↗</a>
+            </div>
+          </article>
+
+          <article class="card" data-category="suite">
+            <div class="card-top">
+              <span class="tag subtle">AI Suite</span>
+              <span class="tag subtle">AST · Git · Pytest</span>
+            </div>
+            <h3>repo-pilot</h3>
+            <p>
+              Unified PR review and codebase toolkit combining parallel reviewer bots with sandboxed
+              pytest verification, structured <code>git diff</code> risk scoring (0–100), and
+              AST-ranked token-budgeted context packing.
+            </p>
+            <div class="card-links">
+              <a href="https://github.com/NilesIsDaBest/repo-pilot" target="_blank" rel="noreferrer">View Source ↗</a>
+            </div>
+          </article>
+
+          <article class="card" data-category="suite">
+            <div class="card-top">
+              <span class="tag subtle">AI Suite</span>
+              <span class="tag subtle">Pydantic · TS · SQL</span>
+            </div>
+            <h3>api-forge</h3>
+            <p>
+              Infers typed schemas from sample JSON and generates Pydantic v2 models, TypeScript
+              interfaces, SQL DDL, mock payloads, and runnable pytest contract tests in one shot.
+            </p>
+            <div class="card-links">
+              <a href="https://github.com/NilesIsDaBest/api-forge" target="_blank" rel="noreferrer">View Source ↗</a>
+            </div>
+          </article>
+
+          <article class="card" data-category="app">
+            <div class="card-top">
+              <span class="tag green">Live Web App</span>
+              <span class="tag subtle">React · TS · PWA · OCR</span>
+            </div>
+            <h3>Krona Web</h3>
+            <p>
+              Local-first expense, receipt, and subscription tracker Progressive Web App built for
+              cross-platform iOS/desktop access with Tesseract.js on-device OCR, CSV import, and
+              price-creep analysis.
+            </p>
+            <div class="card-links">
+              <a href="https://nilesisdabest.github.io/krona-web/" target="_blank" rel="noreferrer">Live App ↗</a>
+              <a href="https://github.com/NilesIsDaBest/krona-web" target="_blank" rel="noreferrer">Source ↗</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="workflow" class="section">
+        <h2>How I Build &amp; Support AI Software</h2>
+        <p class="section-sub">Fast iteration without shipping fragile demos.</p>
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">01</div>
+            <h3>Clarify &amp; Scope</h3>
+            <p>Turn rough founder or product ideas into crisp requirements, edge cases, and testable acceptance criteria.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">02</div>
+            <h3>Rapid AI Prototyping</h3>
+            <p>Ship working tools, scripts, APIs, and agent workflows quickly using modern AI-assisted coding environments.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">03</div>
+            <h3>Verify &amp; Guard</h3>
+            <p>Review AI-generated code carefully, isolate risky execution, run automated tests, and catch hallucinations early.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">04</div>
+            <h3>Debug &amp; Document</h3>
+            <p>Trace real runtime failures, maintain living DEVLOGs and READMEs, and iterate cleanly as requirements pivot.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="stack" class="section">
+        <h2>Core Stack &amp; Focus Areas</h2>
+        <div class="stack-grid">
+          <div class="stack-box">
+            <h3>Languages &amp; Frameworks</h3>
+            <div class="chips">
+              <span>Python</span><span>TypeScript</span><span>JavaScript</span><span>React</span>
+              <span>FastAPI</span><span>Vite</span><span>Pydantic</span><span>SQL / SQLite</span>
+              <span>Kotlin (Android)</span>
+            </div>
+          </div>
+          <div class="stack-box">
+            <h3>AI Agents &amp; Reliability</h3>
+            <div class="chips">
+              <span>AI Agents</span><span>Tool / Function Calling</span><span>LLM Evals</span>
+              <span>RAG (BM25 / TF-IDF / RRF)</span><span>Prompt Engineering</span>
+              <span>Guardrails</span><span>Groundedness Checks</span><span>OpenRouter API</span>
+            </div>
+          </div>
+          <div class="stack-box">
+            <h3>Engineering &amp; Operations</h3>
+            <div class="chips">
+              <span>REST APIs</span><span>Server-Sent Events (SSE)</span><span>JSON &amp; Schemas</span>
+              <span>pytest</span><span>Git &amp; GitHub</span><span>CLI Tooling</span>
+              <span>Technical Docs &amp; DEVLOGs</span><span>Debugging &amp; Support</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="contact" class="section contact-card">
+        <div>
+          <h2>Let’s build something useful.</h2>
+          <p class="section-sub">
+            Based in Nashik, India (IST). Open to AI coding &amp; agent development roles,
+            startup collaborations, and US Pacific Time overlap schedules.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <a href="https://www.linkedin.com/in/neelsai-t-r/" target="_blank" rel="noreferrer" class="btn primary">
+            Message on LinkedIn ↗
+          </a>
+          <a href="https://github.com/NilesIsDaBest" target="_blank" rel="noreferrer" class="btn ghost">
+            Browse GitHub ↗
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer container">
+      <span>© <span id="year"></span> Neelsai T R</span>
+      <span>Built with clean HTML, CSS &amp; JS · Hosted on GitHub Pages</span>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
