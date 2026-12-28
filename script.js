@@ -16,62 +16,70 @@ function toggleTheme() {
 }
 document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
 
-// 3. Analog Clock Dial Ticks + Live Dual Timezone (Nashik IST <-> San Francisco PT)
-const ticksGroup = document.getElementById('dial-ticks');
-for (let i = 0; i < 60; i++) {
-  const angle = (i * 6 * Math.PI) / 180;
-  const isMajor = i % 5 === 0;
-  const rOuter = 78;
-  const rInner = isMajor ? 69 : 74;
-  const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-  line.setAttribute('x1', (90 + rInner * Math.sin(angle)).toFixed(2));
-  line.setAttribute('y1', (90 - rInner * Math.cos(angle)).toFixed(2));
-  line.setAttribute('x2', (90 + rOuter * Math.sin(angle)).toFixed(2));
-  line.setAttribute('y2', (90 - rOuter * Math.cos(angle)).toFixed(2));
-  line.setAttribute('class', isMajor ? 'dial-tick major' : 'dial-tick');
-  ticksGroup.appendChild(line);
-}
-
-function polarToXY(cx, cy, r, deg) {
-  const rad = ((deg - 90) * Math.PI) / 180;
-  return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
-}
-
-function describeArc(cx, cy, r, startDeg, endDeg) {
-  const [sx, sy] = polarToXY(cx, cy, r, startDeg);
-  const [ex, ey] = polarToXY(cx, cy, r, endDeg);
-  const span = (endDeg - startDeg + 360) % 360;
-  const largeArc = span > 180 ? 1 : 0;
-  return `M ${sx.toFixed(2)} ${sy.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${ex.toFixed(2)} ${ey.toFixed(2)}`;
-}
-
-// Switchable peer cities for live IST comparison + working-hour overlap
-const CITIES = {
-  sf:  { label: 'SAN FRANCISCO PT', short: 'PT',  tz: 'America/Los_Angeles', start: 8, end: 17, arcStart: 240, arcEnd: 360 },
-  nyc: { label: 'NEW YORK ET',      short: 'ET',  tz: 'America/New_York',    start: 9, end: 17, arcStart: 270, arcEnd: 360 },
-  lon: { label: 'LONDON UK',        short: 'UK',  tz: 'Europe/London',       start: 9, end: 17, arcStart: 270, arcEnd: 360 },
-  tok: { label: 'TOKYO JST',        short: 'JST', tz: 'Asia/Tokyo',          start: 9, end: 18, arcStart: 270, arcEnd: 360 },
-  syd: { label: 'SYDNEY AET',       short: 'AET', tz: 'Australia/Sydney',    start: 9, end: 17, arcStart: 270, arcEnd: 360 },
+// 3. Interactive World Map Timezone Explorer (Natural Earth + real IANA timezones)
+const ISO_TZ = {
+  '004': ['Asia/Kabul', 'AFT'], '008': ['Europe/Tirane', 'CET'], '012': ['Africa/Algiers', 'CET'],
+  '024': ['Africa/Luanda', 'WAT'], '032': ['America/Argentina/Buenos_Aires', 'ART'], '036': ['Australia/Sydney', 'AET'],
+  '040': ['Europe/Vienna', 'CET'], '050': ['Asia/Dhaka', 'BST'], '056': ['Europe/Brussels', 'CET'],
+  '064': ['Asia/Thimphu', 'BTT'], '068': ['America/La_Paz', 'BOT'], '076': ['America/Sao_Paulo', 'BRT'],
+  '100': ['Europe/Sofia', 'EET'], '104': ['Asia/Yangon', 'MMT'], '116': ['Asia/Phnom_Penh', 'ICT'],
+  '120': ['Africa/Douala', 'WAT'], '124': ['America/Toronto', 'ET'], '144': ['Asia/Colombo', 'IST'],
+  '152': ['America/Santiago', 'CLT'], '156': ['Asia/Shanghai', 'CST'], '170': ['America/Bogota', 'COT'],
+  '188': ['America/Costa_Rica', 'CST'], '191': ['Europe/Zagreb', 'CET'], '192': ['America/Havana', 'CST'],
+  '203': ['Europe/Prague', 'CET'], '208': ['Europe/Copenhagen', 'CET'], '218': ['America/Guayaquil', 'ECT'],
+  '231': ['Africa/Addis_Ababa', 'EAT'], '246': ['Europe/Helsinki', 'EET'], '250': ['Europe/Paris', 'CET'],
+  '276': ['Europe/Berlin', 'CET'], '288': ['Africa/Accra', 'GMT'], '300': ['Europe/Athens', 'EET'],
+  '304': ['America/Nuuk', 'WGT'], '320': ['America/Guatemala', 'CST'], '348': ['Europe/Budapest', 'CET'],
+  '352': ['Atlantic/Reykjavik', 'GMT'], '356': ['Asia/Kolkata', 'IST'], '360': ['Asia/Jakarta', 'WIB'],
+  '364': ['Asia/Tehran', 'IRST'], '368': ['Asia/Baghdad', 'AST'], '372': ['Europe/Dublin', 'GMT'],
+  '376': ['Asia/Jerusalem', 'IST'], '380': ['Europe/Rome', 'CET'], '392': ['Asia/Tokyo', 'JST'],
+  '398': ['Asia/Almaty', 'ALMT'], '400': ['Asia/Amman', 'EET'], '404': ['Africa/Nairobi', 'EAT'],
+  '408': ['Asia/Pyongyang', 'KST'], '410': ['Asia/Seoul', 'KST'], '414': ['Asia/Kuwait', 'AST'],
+  '418': ['Asia/Vientiane', 'ICT'], '422': ['Asia/Beirut', 'EET'], '450': ['Africa/Antananarivo', 'EAT'],
+  '458': ['Asia/Kuala_Lumpur', 'MYT'], '484': ['America/Mexico_City', 'CST'], '496': ['Asia/Ulaanbaatar', 'ULAT'],
+  '504': ['Africa/Casablanca', 'WET'], '508': ['Africa/Maputo', 'CAT'], '512': ['Asia/Muscat', 'GST'],
+  '524': ['Asia/Kathmandu', 'NPT'], '528': ['Europe/Amsterdam', 'CET'], '554': ['Pacific/Auckland', 'NZT'],
+  '566': ['Africa/Lagos', 'WAT'], '578': ['Europe/Oslo', 'CET'], '586': ['Asia/Karachi', 'PKT'],
+  '591': ['America/Panama', 'EST'], '600': ['America/Asuncion', 'PYT'], '604': ['America/Lima', 'PET'],
+  '608': ['Asia/Manila', 'PHT'], '616': ['Europe/Warsaw', 'CET'], '620': ['Europe/Lisbon', 'WET'],
+  '634': ['Asia/Qatar', 'AST'], '642': ['Europe/Bucharest', 'EET'], '643': ['Europe/Moscow', 'MSK'],
+  '682': ['Asia/Riyadh', 'AST'], '686': ['Africa/Dakar', 'GMT'], '688': ['Europe/Belgrade', 'CET'],
+  '703': ['Europe/Bratislava', 'CET'], '704': ['Asia/Ho_Chi_Minh', 'ICT'], '705': ['Europe/Ljubljana', 'CET'],
+  '710': ['Africa/Johannesburg', 'SAST'], '724': ['Europe/Madrid', 'CET'], '752': ['Europe/Stockholm', 'CET'],
+  '756': ['Europe/Zurich', 'CET'], '760': ['Asia/Damascus', 'EET'], '764': ['Asia/Bangkok', 'ICT'],
+  '784': ['Asia/Dubai', 'GST'], '788': ['Africa/Tunis', 'CET'], '792': ['Europe/Istanbul', 'TRT'],
+  '804': ['Europe/Kyiv', 'EET'], '818': ['Africa/Cairo', 'EET'], '826': ['Europe/London', 'UK'],
+  '834': ['Africa/Dar_es_Salaam', 'EAT'], '840': ['America/Los_Angeles', 'PT'], '858': ['America/Montevideo', 'UYT'],
+  '860': ['Asia/Tashkent', 'UZT'], '862': ['America/Caracas', 'VET'], '887': ['Asia/Aden', 'AST'],
+  '894': ['Africa/Lusaka', 'CAT'], '716': ['Africa/Harare', 'CAT'], '158': ['Asia/Taipei', 'CST'],
 };
 
-let activeCityKey = 'sf';
+const SHORT_NAMES = {
+  'United States of America': 'USA',
+  'United Kingdom': 'UK',
+  'United Arab Emirates': 'UAE',
+  'South Korea': 'S. KOREA',
+  'South Africa': 'S. AFRICA',
+  'Saudi Arabia': 'SAUDI ARABIA',
+  'New Zealand': 'NEW ZEALAND',
+  'Russian Federation': 'RUSSIA',
+  'Dem. Rep. Congo': 'DR CONGO',
+  'Dominican Rep.': 'DOMINICAN REP.',
+  'Bosnia and Herz.': 'BOSNIA',
+};
 
-const dialInteractive = document.getElementById('dial-interactive');
-const clockScrubber = document.getElementById('clock-scrubber');
-const clockResetBtn = document.getElementById('clock-reset');
-const dialHint = document.getElementById('dial-hint');
-const peerCityLabel = document.getElementById('peer-city-label');
-const overlapArc = document.getElementById('overlap-arc');
-
-function renderOverlapArc() {
-  const c = CITIES[activeCityKey];
-  overlapArc.setAttribute('d', describeArc(90, 90, 66, c.arcStart, c.arcEnd));
+function tzForCountry(c) {
+  if (ISO_TZ[c.id]) return { tz: ISO_TZ[c.id][0], code: ISO_TZ[c.id][1] };
+  const offset = Math.max(-12, Math.min(14, Math.round(c.lon / 15)));
+  // POSIX Etc/GMT sign is inverted (Etc/GMT-5 == UTC+5)
+  const etc = offset === 0 ? 'Etc/GMT' : offset > 0 ? `Etc/GMT-${offset}` : `Etc/GMT+${Math.abs(offset)}`;
+  const code = offset === 0 ? 'UTC' : `UTC${offset > 0 ? '+' : ''}${offset}`;
+  return { tz: etc, code };
 }
-renderOverlapArc();
 
-let previewOffsetMin = 0; // 0 = live real-time
-let isDraggingDial = false;
-let prevDialAngle = null;
+function shortCountryName(name) {
+  return (SHORT_NAMES[name] || name).toUpperCase();
+}
 
 function partsInZone(date, timeZone) {
   const fmt = new Intl.DateTimeFormat('en-GB', {
@@ -89,142 +97,193 @@ function partsInZone(date, timeZone) {
     map[part.type] = Number(part.value);
   }
   const h = map.hour % 24;
-  const ampm = h >= 12 ? 'PM' : 'AM';
-  const dayKey = Date.UTC(map.year, map.month - 1, map.day);
   return {
     h,
     m: map.minute,
     s: map.second,
-    ampm,
-    dayKey,
+    ampm: h >= 12 ? 'PM' : 'AM',
+    dayKey: Date.UTC(map.year, map.month - 1, map.day),
     str: `${String(h).padStart(2, '0')}:${String(map.minute).padStart(2, '0')}`,
   };
 }
 
+const worldCountriesGroup = document.getElementById('world-countries');
+const worldStage = document.getElementById('world-stage');
+const worldSvg = document.getElementById('world-svg');
+const worldArc = document.getElementById('world-arc');
+const homeDot = document.getElementById('home-dot');
+const homePulse = document.getElementById('home-pulse');
+const peerDot = document.getElementById('peer-dot');
+const mapTooltip = document.getElementById('map-tooltip');
+const peerCityLabel = document.getElementById('peer-city-label');
+const clockScrubber = document.getElementById('clock-scrubber');
+const clockResetBtn = document.getElementById('clock-reset');
+const dialHint = document.getElementById('dial-hint');
+
+let worldData = null;
+let selectedCountry = null;
+let hoveredCountry = null;
+let previewOffsetMin = 0;
+const countryEls = new Map();
+
+function drawArc(from, to) {
+  if (!from || !to) return;
+  const mx = (from[0] + to[0]) / 2;
+  const dist = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  const lift = Math.min(72, Math.max(18, dist * 0.28));
+  const my = Math.min(from[1], to[1]) - lift;
+  worldArc.setAttribute('d', `M ${from[0]} ${from[1]} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${to[0]} ${to[1]}`);
+  peerDot.setAttribute('cx', to[0]);
+  peerDot.setAttribute('cy', to[1]);
+  peerDot.setAttribute('opacity', '1');
+}
+
 function updateClocks() {
-  const city = CITIES[activeCityKey];
   const now = new Date();
   const displayDate = previewOffsetMin === 0 ? now : new Date(now.getTime() + previewOffsetMin * 60_000);
   const ist = partsInZone(displayDate, 'Asia/Kolkata');
-  const peer = partsInZone(displayDate, city.tz);
 
+  document.getElementById('ist-time').textContent = ist.str;
+  document.getElementById('ist-ampm').textContent = ist.ampm;
+
+  const active = hoveredCountry || selectedCountry;
+  if (!active) return;
+
+  const info = tzForCountry(active);
+  const peer = partsInZone(displayDate, info.tz);
   const dayDiff = Math.round((peer.dayKey - ist.dayKey) / 86_400_000);
   const dayTag = dayDiff === 0 ? '' : dayDiff > 0 ? ' · +1d' : ' · -1d';
 
-  peerCityLabel.textContent = city.label;
-  document.getElementById('ist-time').textContent = ist.str;
-  document.getElementById('ist-ampm').textContent = ist.ampm;
+  peerCityLabel.textContent = `${shortCountryName(active.n)} · ${info.code}`;
   document.getElementById('pt-time').textContent = peer.str;
   document.getElementById('pt-ampm').textContent = `${peer.ampm}${dayTag}`;
 
-  const secDeg = ist.s * 6;
-  const minDeg = ist.m * 6 + ist.s * 0.1;
-  const hourDeg = (ist.h % 12) * 30 + ist.m * 0.5;
-  const peerHourDeg = (peer.h % 12) * 30 + peer.m * 0.5;
-
-  document.getElementById('ist-sec-hand').style.transform = `rotate(${secDeg}deg)`;
-  document.getElementById('ist-min-hand').style.transform = `rotate(${minDeg}deg)`;
-  document.getElementById('ist-hour-hand').style.transform = `rotate(${hourDeg}deg)`;
-  document.getElementById('pt-hour-hand').style.transform = `rotate(${peerHourDeg}deg)`;
-
-  // Keep overlap badge accurate for both live and scrubbed preview times
   const chip = document.getElementById('overlap-status');
-  const inOverlap = peer.h >= city.start && peer.h < city.end;
-  if (inOverlap) {
+  const startH = active.id === '840' ? 8 : 9;
+  const endH = 17;
+  if (active.id === '356') {
     chip.className = 'overlap-chip active';
-    chip.textContent = previewOffsetMin === 0 ? `● IN ${city.short} HOURS` : `● ${city.short} WORK HOURS`;
+    chip.textContent = '● HOME · NASHIK';
+  } else if (peer.h >= startH && peer.h < endH) {
+    chip.className = 'overlap-chip active';
+    chip.textContent = `● ${info.code} WORK HOURS`;
   } else {
-    const peerMins = peer.h * 60 + peer.m;
-    const waitMins = (city.start * 60 - peerMins + 1440) % 1440;
-    const wh = Math.floor(waitMins / 60);
-    const wm = waitMins % 60;
+    const waitMins = (startH * 60 - (peer.h * 60 + peer.m) + 1440) % 1440;
     chip.className = 'overlap-chip';
-    chip.textContent = `${city.short} opens in ${wh}h ${wm}m`;
+    chip.textContent = `Opens ${Math.floor(waitMins / 60)}h ${waitMins % 60}m`;
+  }
+
+  if (worldData) {
+    drawArc(worldData.india, [active.cx, active.cy]);
   }
 
   const isPreview = previewOffsetMin !== 0;
   clockResetBtn.hidden = !isPreview;
-  dialInteractive.setAttribute('aria-valuenow', String(((previewOffsetMin % 1440) + 1440) % 1440));
   if (isPreview) {
-    const sign = previewOffsetMin > 0 ? '+' : '−';
-    const abs = Math.abs(previewOffsetMin);
-    const oh = Math.floor(abs / 60);
-    const om = abs % 60;
-    dialHint.textContent = `Preview ${sign}${oh}h ${String(om).padStart(2, '0')}m from now`;
+    const oh = Math.floor(previewOffsetMin / 60);
+    const om = previewOffsetMin % 60;
+    dialHint.textContent = `Preview +${oh}h ${String(om).padStart(2, '0')}m`;
   } else {
-    dialHint.textContent = 'Drag dial to explore overlap';
+    dialHint.textContent = 'Hover or click any country';
   }
 }
 
-document.querySelectorAll('.city-pill').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.city-pill').forEach((b) => b.classList.remove('active'));
-    btn.classList.add('active');
-    activeCityKey = btn.dataset.city;
-    renderOverlapArc();
-    updateClocks();
-  });
-});
-
-function setOffset(mins) {
-  previewOffsetMin = Math.max(0, Math.min(1440, Math.round(mins)));
-  clockScrubber.value = String(previewOffsetMin);
-  updateClocks();
+function positionTooltip(e, country) {
+  const stageRect = worldStage.getBoundingClientRect();
+  const x = Math.max(76, Math.min(stageRect.width - 76, e.clientX - stageRect.left));
+  const y = Math.max(38, e.clientY - stageRect.top);
+  const info = tzForCountry(country);
+  const now = previewOffsetMin === 0 ? new Date() : new Date(Date.now() + previewOffsetMin * 60_000);
+  const peer = partsInZone(now, info.tz);
+  const ist = partsInZone(now, 'Asia/Kolkata');
+  const dayDiff = Math.round((peer.dayKey - ist.dayKey) / 86_400_000);
+  const dayTag = dayDiff === 0 ? '' : dayDiff > 0 ? ' +1d' : ' -1d';
+  mapTooltip.textContent = `${country.n} · ${info.code} · ${peer.str} ${peer.ampm}${dayTag}`;
+  mapTooltip.style.left = `${x}px`;
+  mapTooltip.style.top = `${y}px`;
+  mapTooltip.hidden = false;
 }
 
+function refreshCountryClasses() {
+  countryEls.forEach((el, id) => {
+    el.classList.toggle('is-home', id === '356');
+    el.classList.toggle('is-selected', selectedCountry && selectedCountry.id === id && id !== '356');
+    el.classList.toggle('is-hover', hoveredCountry && hoveredCountry.id === id && id !== '356');
+  });
+}
+
+fetch('data/world.json')
+  .then((r) => r.json())
+  .then((data) => {
+    worldData = data;
+    homeDot.setAttribute('cx', data.india[0]);
+    homeDot.setAttribute('cy', data.india[1]);
+    homeDot.setAttribute('opacity', '1');
+    homePulse.setAttribute('cx', data.india[0]);
+    homePulse.setAttribute('cy', data.india[1]);
+    homePulse.setAttribute('opacity', '1');
+
+    const frag = document.createDocumentFragment();
+    data.countries.forEach((c) => {
+      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p.setAttribute('d', c.d);
+      p.setAttribute('class', 'country-path');
+      p.setAttribute('tabindex', '0');
+      p.setAttribute('role', 'button');
+      p.setAttribute('aria-label', `${c.n} timezone`);
+      p.addEventListener('pointerenter', (e) => {
+        hoveredCountry = c;
+        refreshCountryClasses();
+        updateClocks();
+        positionTooltip(e, c);
+      });
+      p.addEventListener('pointermove', (e) => {
+        if (hoveredCountry && hoveredCountry.id === c.id) positionTooltip(e, c);
+      });
+      p.addEventListener('pointerleave', () => {
+        hoveredCountry = null;
+        mapTooltip.hidden = true;
+        refreshCountryClasses();
+        updateClocks();
+      });
+      p.addEventListener('click', () => {
+        selectedCountry = c;
+        refreshCountryClasses();
+        updateClocks();
+        const info = tzForCountry(c);
+        showToast(`Pinned ${c.n} (${info.code})`);
+      });
+      p.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectedCountry = c;
+          refreshCountryClasses();
+          updateClocks();
+        }
+      });
+      countryEls.set(c.id, p);
+      frag.appendChild(p);
+    });
+    worldCountriesGroup.appendChild(frag);
+
+    selectedCountry = data.countries.find((c) => c.id === '840') || data.countries[0];
+    refreshCountryClasses();
+    updateClocks();
+  })
+  .catch(() => {
+    dialHint.textContent = 'Map failed to load';
+  });
+
 clockScrubber.addEventListener('input', (e) => {
-  setOffset(Number(e.target.value));
+  previewOffsetMin = Number(e.target.value);
+  updateClocks();
 });
 
 clockResetBtn.addEventListener('click', () => {
-  setOffset(0);
-  showToast('Back to live IST ↔ PT time');
-});
-
-function getPointerAngle(clientX, clientY) {
-  const rect = dialInteractive.getBoundingClientRect();
-  const cx = rect.left + rect.width / 2;
-  const cy = rect.top + rect.height / 2;
-  return (Math.atan2(clientY - cy, clientX - cx) * 180) / Math.PI + 90;
-}
-
-dialInteractive.addEventListener('pointerdown', (e) => {
-  isDraggingDial = true;
-  prevDialAngle = getPointerAngle(e.clientX, e.clientY);
-  dialInteractive.setPointerCapture(e.pointerId);
-});
-
-dialInteractive.addEventListener('pointermove', (e) => {
-  if (!isDraggingDial || prevDialAngle === null) return;
-  const angle = getPointerAngle(e.clientX, e.clientY);
-  let delta = angle - prevDialAngle;
-  if (delta > 180) delta -= 360;
-  if (delta < -180) delta += 360;
-  prevDialAngle = angle;
-  // 1 full revolution = 12 hours (720 min) -> 2 min per degree
-  const next = previewOffsetMin + delta * 2;
-  previewOffsetMin = Math.round(((next % 1440) + 1440) % 1440);
-  clockScrubber.value = String(previewOffsetMin);
+  previewOffsetMin = 0;
+  clockScrubber.value = '0';
   updateClocks();
-});
-
-function stopDialDrag() {
-  isDraggingDial = false;
-  prevDialAngle = null;
-}
-dialInteractive.addEventListener('pointerup', stopDialDrag);
-dialInteractive.addEventListener('pointercancel', stopDialDrag);
-
-dialInteractive.addEventListener('keydown', (e) => {
-  if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
-    e.preventDefault();
-    setOffset((previewOffsetMin + 30) % 1440);
-  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
-    e.preventDefault();
-    setOffset((previewOffsetMin - 30 + 1440) % 1440);
-  } else if (e.key === '0' || e.key.toLowerCase() === 'r') {
-    setOffset(0);
-  }
+  showToast('Back to live world time');
 });
 
 updateClocks();

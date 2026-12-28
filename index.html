@@ -38,8 +38,8 @@
 
       <!-- Main Bento Canvas -->
       <main id="top" class="bento-grid">
-        <!-- Row 1: Hero + Dual Timezone Dial -->
-        <section class="tile hero-tile span-8">
+        <!-- Row 1: Hero + Interactive World Timezone Map -->
+        <section class="tile hero-tile span-6">
           <button
             type="button"
             class="corner-btn"
@@ -74,49 +74,40 @@
           </div>
         </section>
 
-        <!-- Live Dual-Timezone Overlap Clock Dial -->
-        <section class="tile clock-tile span-4" aria-label="Interactive world timezone clock comparison">
-          <div class="clock-meta">
-            <div class="tz-block">
-              <span class="tz-label">NASHIK IST <span class="tz-sub" id="ist-ampm"></span></span>
+        <!-- Interactive World Map Timezone Tile -->
+        <section class="tile map-tile span-6" aria-label="Interactive world timezone map">
+          <div class="map-top-bar">
+            <div class="tz-readout">
+              <span class="tz-label">NASHIK · IST <span class="tz-sub" id="ist-ampm"></span></span>
               <span class="tz-time mono" id="ist-time">--:--</span>
             </div>
 
-            <div class="city-pills" role="group" aria-label="Select comparison city">
-              <button type="button" class="city-pill active" data-city="sf">SF</button>
-              <button type="button" class="city-pill" data-city="nyc">NYC</button>
-              <button type="button" class="city-pill" data-city="lon">LON</button>
-              <button type="button" class="city-pill" data-city="tok">TYO</button>
-              <button type="button" class="city-pill" data-city="syd">SYD</button>
+            <div class="map-center-status">
+              <span class="overlap-chip" id="overlap-status">Checking…</span>
+              <button type="button" class="live-reset-btn" id="clock-reset" hidden>↺ Live</button>
             </div>
 
-            <div class="tz-block tz-bottom">
-              <span class="tz-label"><span id="peer-city-label">SAN FRANCISCO PT</span> <span class="tz-sub" id="pt-ampm"></span></span>
+            <div class="tz-readout tz-right">
+              <span class="tz-label"><span id="peer-city-label">UNITED STATES · PT</span> <span class="tz-sub" id="pt-ampm"></span></span>
               <span class="tz-time mono" id="pt-time">--:--</span>
-              <div class="clock-chip-row">
-                <span class="overlap-chip" id="overlap-status">Checking overlap…</span>
-                <button type="button" class="live-reset-btn" id="clock-reset" hidden>↺ Live</button>
-              </div>
             </div>
           </div>
 
-          <div class="dial-col">
-            <div class="dial-wrap interactive-dial" id="dial-interactive" role="slider" tabindex="0" aria-label="Drag clock dial or use arrow keys to preview overlap hours" aria-valuemin="0" aria-valuemax="1440" aria-valuenow="0">
-              <svg viewBox="0 0 180 180" class="dial-svg" aria-hidden="true">
-                <circle cx="90" cy="90" r="82" class="dial-face" />
-                <g id="dial-ticks"></g>
-                <circle cx="90" cy="90" r="66" class="dial-track" />
-                <path id="overlap-arc" class="dial-arc" fill="none" />
-                <line id="pt-hour-hand" x1="90" y1="90" x2="90" y2="52" class="hand pt-hand" />
-                <line id="ist-hour-hand" x1="90" y1="90" x2="90" y2="48" class="hand hour-hand" />
-                <line id="ist-min-hand" x1="90" y1="90" x2="90" y2="30" class="hand min-hand" />
-                <line id="ist-sec-hand" x1="90" y1="90" x2="90" y2="24" class="hand sec-hand" />
-                <circle cx="90" cy="90" r="4.5" class="dial-pin" />
-              </svg>
-            </div>
-            <div class="dial-scrubber-wrap">
+          <div class="world-stage" id="world-stage">
+            <svg viewBox="0 0 620 295" class="world-svg" id="world-svg" role="img" aria-label="Hover or click any country to inspect its live timezone">
+              <g id="world-countries"></g>
+              <path id="world-arc" class="world-arc" fill="none" />
+              <circle id="peer-dot" class="peer-dot" r="3.6" cx="0" cy="0" opacity="0" />
+              <circle id="home-pulse" class="home-pulse" r="7" cx="0" cy="0" opacity="0" />
+              <circle id="home-dot" class="home-dot" r="3.8" cx="0" cy="0" opacity="0" />
+            </svg>
+            <div class="map-tooltip" id="map-tooltip" hidden></div>
+          </div>
+
+          <div class="map-bottom-bar">
+            <span class="dial-hint mono" id="dial-hint">Hover or click any country</span>
+            <div class="map-scrub-group">
               <input type="range" id="clock-scrubber" class="clock-scrubber" min="0" max="1440" step="15" value="0" aria-label="Scrub time offset in minutes" />
-              <span class="dial-hint mono" id="dial-hint">Drag dial to explore overlap</span>
             </div>
           </div>
         </section>
