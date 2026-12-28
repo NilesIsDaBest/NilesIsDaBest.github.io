@@ -45,13 +45,29 @@ function describeArc(cx, cy, r, startDeg, endDeg) {
   return `M ${sx.toFixed(2)} ${sy.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${ex.toFixed(2)} ${ey.toFixed(2)}`;
 }
 
-// Show 8:00 AM–5:00 PM PT overlap arc mapped cleanly onto the 12-hour dial in IST? Wait: keep PT clock-face reference arc for 8:00–12:00 PT core morning overlap
-document.getElementById('overlap-arc').setAttribute('d', describeArc(90, 90, 66, 240, 360));
+// Switchable peer cities for live IST comparison + working-hour overlap
+const CITIES = {
+  sf:  { label: 'SAN FRANCISCO PT', short: 'PT',  tz: 'America/Los_Angeles', start: 8, end: 17, arcStart: 240, arcEnd: 360 },
+  nyc: { label: 'NEW YORK ET',      short: 'ET',  tz: 'America/New_York',    start: 9, end: 17, arcStart: 270, arcEnd: 360 },
+  lon: { label: 'LONDON UK',        short: 'UK',  tz: 'Europe/London',       start: 9, end: 17, arcStart: 270, arcEnd: 360 },
+  tok: { label: 'TOKYO JST',        short: 'JST', tz: 'Asia/Tokyo',          start: 9, end: 18, arcStart: 270, arcEnd: 360 },
+  syd: { label: 'SYDNEY AET',       short: 'AET', tz: 'Australia/Sydney',    start: 9, end: 17, arcStart: 270, arcEnd: 360 },
+};
+
+let activeCityKey = 'sf';
 
 const dialInteractive = document.getElementById('dial-interactive');
 const clockScrubber = document.getElementById('clock-scrubber');
 const clockResetBtn = document.getElementById('clock-reset');
 const dialHint = document.getElementById('dial-hint');
+const peerCityLabel = document.getElementById('peer-city-label');
+const overlapArc = document.getElementById('overlap-arc');
+
+function renderOverlapArc() {
+  const c = CITIES[activeCityKey];
+  overlapArc.setAttribute('d', describeArc(90, 90, 66, c.arcStart, c.arcEnd));
+}
+renderOverlapArc();
 
 let previewOffsetMin = 0; // 0 = live real-time
 let isDraggingDial = false;
@@ -61,6 +77,9 @@ function partsInZone(date, timeZone) {
   const fmt = new Intl.DateTimeFormat('en-GB', {
     timeZone,
     hour12: false,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
@@ -71,49 +90,56 @@ function partsInZone(date, timeZone) {
   }
   const h = map.hour % 24;
   const ampm = h >= 12 ? 'PM' : 'AM';
+  const dayKey = Date.UTC(map.year, map.month - 1, map.day);
   return {
     h,
     m: map.minute,
     s: map.second,
     ampm,
+    dayKey,
     str: `${String(h).padStart(2, '0')}:${String(map.minute).padStart(2, '0')}`,
   };
 }
 
 function updateClocks() {
+  const city = CITIES[activeCityKey];
   const now = new Date();
   const displayDate = previewOffsetMin === 0 ? now : new Date(now.getTime() + previewOffsetMin * 60_000);
   const ist = partsInZone(displayDate, 'Asia/Kolkata');
-  const pt = partsInZone(displayDate, 'America/Los_Angeles');
+  const peer = partsInZone(displayDate, city.tz);
 
+  const dayDiff = Math.round((peer.dayKey - ist.dayKey) / 86_400_000);
+  const dayTag = dayDiff === 0 ? '' : dayDiff > 0 ? ' · +1d' : ' · -1d';
+
+  peerCityLabel.textContent = city.label;
   document.getElementById('ist-time').textContent = ist.str;
   document.getElementById('ist-ampm').textContent = ist.ampm;
-  document.getElementById('pt-time').textContent = pt.str;
-  document.getElementById('pt-ampm').textContent = pt.ampm;
+  document.getElementById('pt-time').textContent = peer.str;
+  document.getElementById('pt-ampm').textContent = `${peer.ampm}${dayTag}`;
 
   const secDeg = ist.s * 6;
   const minDeg = ist.m * 6 + ist.s * 0.1;
   const hourDeg = (ist.h % 12) * 30 + ist.m * 0.5;
-  const ptHourDeg = (pt.h % 12) * 30 + pt.m * 0.5;
+  const peerHourDeg = (peer.h % 12) * 30 + peer.m * 0.5;
 
   document.getElementById('ist-sec-hand').style.transform = `rotate(${secDeg}deg)`;
   document.getElementById('ist-min-hand').style.transform = `rotate(${minDeg}deg)`;
   document.getElementById('ist-hour-hand').style.transform = `rotate(${hourDeg}deg)`;
-  document.getElementById('pt-hour-hand').style.transform = `rotate(${ptHourDeg}deg)`;
+  document.getElementById('pt-hour-hand').style.transform = `rotate(${peerHourDeg}deg)`;
 
   // Keep overlap badge accurate for both live and scrubbed preview times
   const chip = document.getElementById('overlap-status');
-  const inOverlap = pt.h >= 8 && pt.h < 17;
+  const inOverlap = peer.h >= city.start && peer.h < city.end;
   if (inOverlap) {
     chip.className = 'overlap-chip active';
-    chip.textContent = previewOffsetMin === 0 ? '● IN US PT OVERLAP' : '● OVERLAP WINDOW';
+    chip.textContent = previewOffsetMin === 0 ? `● IN ${city.short} HOURS` : `● ${city.short} WORK HOURS`;
   } else {
-    const ptMins = pt.h * 60 + pt.m;
-    const waitMins = (8 * 60 - ptMins + 1440) % 1440;
+    const peerMins = peer.h * 60 + peer.m;
+    const waitMins = (city.start * 60 - peerMins + 1440) % 1440;
     const wh = Math.floor(waitMins / 60);
     const wm = waitMins % 60;
     chip.className = 'overlap-chip';
-    chip.textContent = `Overlap in ${wh}h ${wm}m`;
+    chip.textContent = `${city.short} opens in ${wh}h ${wm}m`;
   }
 
   const isPreview = previewOffsetMin !== 0;
@@ -129,6 +155,16 @@ function updateClocks() {
     dialHint.textContent = 'Drag dial to explore overlap';
   }
 }
+
+document.querySelectorAll('.city-pill').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.city-pill').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeCityKey = btn.dataset.city;
+    renderOverlapArc();
+    updateClocks();
+  });
+});
 
 function setOffset(mins) {
   previewOffsetMin = Math.max(0, Math.min(1440, Math.round(mins)));

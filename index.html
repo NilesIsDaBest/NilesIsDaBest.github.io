@@ -75,14 +75,23 @@
         </section>
 
         <!-- Live Dual-Timezone Overlap Clock Dial -->
-        <section class="tile clock-tile span-4" aria-label="Interactive Nashik and San Francisco clocks">
+        <section class="tile clock-tile span-4" aria-label="Interactive world timezone clock comparison">
           <div class="clock-meta">
             <div class="tz-block">
               <span class="tz-label">NASHIK IST <span class="tz-sub" id="ist-ampm"></span></span>
               <span class="tz-time mono" id="ist-time">--:--</span>
             </div>
+
+            <div class="city-pills" role="group" aria-label="Select comparison city">
+              <button type="button" class="city-pill active" data-city="sf">SF</button>
+              <button type="button" class="city-pill" data-city="nyc">NYC</button>
+              <button type="button" class="city-pill" data-city="lon">LON</button>
+              <button type="button" class="city-pill" data-city="tok">TYO</button>
+              <button type="button" class="city-pill" data-city="syd">SYD</button>
+            </div>
+
             <div class="tz-block tz-bottom">
-              <span class="tz-label">SAN FRANCISCO PT <span class="tz-sub" id="pt-ampm"></span></span>
+              <span class="tz-label"><span id="peer-city-label">SAN FRANCISCO PT</span> <span class="tz-sub" id="pt-ampm"></span></span>
               <span class="tz-time mono" id="pt-time">--:--</span>
               <div class="clock-chip-row">
                 <span class="overlap-chip" id="overlap-status">Checking overlap…</span>
