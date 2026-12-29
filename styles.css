@@ -38,12 +38,24 @@ html {
 
 body {
   margin: 0;
-  background: var(--canvas);
+  background:
+    radial-gradient(circle at 12% 8%, rgba(99, 102, 241, 0.08), transparent 36%),
+    radial-gradient(circle at 88% 18%, rgba(34, 211, 238, 0.09), transparent 34%),
+    radial-gradient(circle at 75% 88%, rgba(163, 230, 53, 0.08), transparent 32%),
+    var(--canvas);
   color: var(--ink);
   font-family: var(--font-body);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   transition: background 0.25s ease, color 0.25s ease;
+}
+
+html[data-theme="dark"] body {
+  background:
+    radial-gradient(circle at 14% 6%, rgba(99, 102, 241, 0.16), transparent 36%),
+    radial-gradient(circle at 86% 14%, rgba(37, 99, 235, 0.18), transparent 34%),
+    radial-gradient(circle at 60% 90%, rgba(16, 185, 129, 0.09), transparent 34%),
+    var(--canvas);
 }
 
 .mono {
@@ -221,13 +233,37 @@ html[data-theme="dark"] .corner-btn .icon-sun { display: block; }
   line-height: 1.0;
 }
 
+.hero-tile {
+  background:
+    radial-gradient(circle at 92% 10%, rgba(99, 102, 241, 0.10), transparent 46%),
+    var(--tile);
+}
+
+html[data-theme="dark"] .hero-tile {
+  background:
+    radial-gradient(circle at 92% 10%, rgba(99, 102, 241, 0.2), transparent 48%),
+    radial-gradient(circle at 8% 92%, rgba(163, 230, 53, 0.1), transparent 42%),
+    var(--tile);
+  border-color: #2f2f38;
+}
+
 .hero-role {
   margin: 12px 0 8px;
   font-family: var(--font-display);
   font-size: clamp(19px, 2.2vw, 24px);
-  font-weight: 500;
-  color: var(--muted);
+  font-weight: 600;
+  background: linear-gradient(90deg, #1d4ed8, #7c3aed);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
   letter-spacing: -0.02em;
+}
+
+html[data-theme="dark"] .hero-role {
+  background: linear-gradient(90deg, #93c5fd, #a3e635);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .hero-desc {
@@ -376,13 +412,18 @@ html[data-theme="dark"] .corner-btn .icon-sun { display: block; }
   flex: 1;
   min-height: 185px;
   border-radius: 14px;
-  background: var(--tile-soft);
-  border: 1px solid var(--border);
+  background: linear-gradient(180deg, #e0f2fe, #eff6ff);
+  border: 1px solid #bfdbfe;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 4px 6px;
   overflow: hidden;
+}
+
+html[data-theme="dark"] .world-stage {
+  background: linear-gradient(180deg, #0b1629, #101f38);
+  border-color: #1e3a5f;
 }
 
 .world-svg {
@@ -393,16 +434,16 @@ html[data-theme="dark"] .corner-btn .icon-sun { display: block; }
 }
 
 .country-path {
-  fill: #dddbd2;
-  stroke: var(--tile-soft);
+  fill: #e7e5dc;
+  stroke: #cbd5e1;
   stroke-width: 0.55;
   cursor: pointer;
   transition: fill 0.14s ease, filter 0.14s ease;
 }
 
 html[data-theme="dark"] .country-path {
-  fill: #2c2c28;
-  stroke: #181815;
+  fill: #27374f;
+  stroke: #0f1c31;
 }
 
 .country-path:hover,
@@ -442,15 +483,15 @@ html[data-theme="dark"] .country-path.is-selected.is-dimmed {
 }
 
 .world-arc {
-  stroke: var(--cobalt);
-  stroke-width: 1.5;
+  stroke: #f59e0b;
+  stroke-width: 1.8;
   stroke-dasharray: 4 3;
-  opacity: 0.8;
+  opacity: 0.95;
   pointer-events: none;
 }
 
 html[data-theme="dark"] .world-arc {
-  stroke: #93c5fd;
+  stroke: #fbbf24;
 }
 
 .home-dot {
@@ -1066,16 +1107,73 @@ html[data-theme="dark"] .step-idx {
   color: #93c5fd;
 }
 
+.loop-step:nth-child(1) .step-idx { color: #2563eb; }
+.loop-step:nth-child(2) .step-idx { color: #7c3aed; }
+.loop-step:nth-child(3) .step-idx { color: #059669; }
+.loop-step:nth-child(4) .step-idx { color: #d97706; }
+
+html[data-theme="dark"] .loop-step:nth-child(1) .step-idx { color: #60a5fa; }
+html[data-theme="dark"] .loop-step:nth-child(2) .step-idx { color: #a78bfa; }
+html[data-theme="dark"] .loop-step:nth-child(3) .step-idx { color: #34d399; }
+html[data-theme="dark"] .loop-step:nth-child(4) .step-idx { color: #fbbf24; }
+
 .loop-step small {
   font-size: 12px;
   color: var(--muted);
 }
 
+/* Distinct Color Identities for Row 3, 4 & Research Tiles */
+.tile-eval { background: #f2fce2; border-color: #d9f99d; }
+html[data-theme="dark"] .tile-eval { background: #142211; border-color: #2f4f1f; }
+
+.tile-krona { background: #fff7ed; border-color: #fed7aa; }
+.tile-krona svg { stroke: #ea580c; }
+html[data-theme="dark"] .tile-krona { background: #23180e; border-color: #5c3a19; }
+html[data-theme="dark"] .tile-krona svg { stroke: #fb923c; }
+
+.tile-github { background: #f5f3ff; border-color: #ddd6fe; }
+.tile-github .arrow-icon { color: #6d28d9; }
+html[data-theme="dark"] .tile-github { background: #181629; border-color: #3b336b; }
+html[data-theme="dark"] .tile-github .arrow-icon { color: #a78bfa; }
+
+.tile-linkedin {
+  background: linear-gradient(145deg, #0a66c2, #004182) !important;
+  border-color: #0a66c2 !important;
+  color: #fff !important;
+}
+.tile-linkedin .arrow-icon,
+.tile-linkedin .mini-foot {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.tile-api { border-color: #a5f3fc; background: linear-gradient(180deg, #ecfeff, var(--tile)); }
+.tile-api .schema-btn.active { background: #0891b2; color: #fff; }
+.tile-api .inline-link { color: #0e7490; }
+html[data-theme="dark"] .tile-api { border-color: #155e75; background: linear-gradient(180deg, #0d2229, var(--tile)); }
+html[data-theme="dark"] .tile-api .schema-btn.active { background: #22d3ee; color: #083344; }
+html[data-theme="dark"] .tile-api .inline-link { color: #67e8f9; }
+
+.tile-agent { border-color: #c7d2fe; background: linear-gradient(180deg, #eef2ff, var(--tile)); }
+.tile-agent .pill-cloud span { background: #e0e7ff; border-color: #c7d2fe; color: #312e81; }
+html[data-theme="dark"] .tile-agent { border-color: #3730a3; background: linear-gradient(180deg, #171832, var(--tile)); }
+html[data-theme="dark"] .tile-agent .pill-cloud span { background: #252754; border-color: #4338ca; color: #c7d2fe; }
+
+.tile-repo { border-color: #fde68a; background: linear-gradient(180deg, #fffbeb, var(--tile)); }
+html[data-theme="dark"] .tile-repo { border-color: #78350f; background: linear-gradient(180deg, #24190d, var(--tile)); }
+
 .research-tile {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  background: linear-gradient(155deg, #ecfdf5, var(--tile));
+  border-color: #a7f3d0;
 }
+.research-tile .research-tag { color: #047857; }
+html[data-theme="dark"] .research-tile {
+  background: linear-gradient(155deg, #0e221b, var(--tile));
+  border-color: #1e4d3c;
+}
+html[data-theme="dark"] .research-tile .research-tag { color: #34d399; }
 
 .research-tag {
   font-size: 10.5px;
