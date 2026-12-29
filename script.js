@@ -12,7 +12,7 @@ function toggleTheme() {
   const next = htmlEl.dataset.theme === 'dark' ? 'light' : 'dark';
   htmlEl.dataset.theme = next;
   localStorage.setItem('portfolio-theme', next);
-  showToast(next === 'dark' ? 'Switched to dark studio canvas' : 'Switched to light stone canvas');
+  showToast(next === 'dark' ? 'Midnight mode' : 'Sunrise mode');
 }
 document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
 

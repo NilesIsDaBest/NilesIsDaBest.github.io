@@ -19,9 +19,14 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=3" />
+    <link rel="stylesheet" href="styles.css?v=4" />
   </head>
   <body>
+    <div class="scene-backdrop" aria-hidden="true">
+      <div class="scene-layer scene-sunrise"></div>
+      <div class="scene-layer scene-midnight"></div>
+    </div>
+
     <div class="page-wrap">
       <!-- Slim Top Utility Bar -->
       <header class="util-bar">
@@ -45,8 +50,8 @@
             type="button"
             class="corner-btn"
             id="theme-toggle"
-            title="Switch light/dark studio canvas"
-            aria-label="Toggle light and dark theme"
+            title="Switch sunrise / midnight theme"
+            aria-label="Toggle sunrise light and midnight dark theme"
           >
             <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
@@ -358,6 +363,6 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-    <script src="script.js?v=3"></script>
+    <script src="script.js?v=4"></script>
   </body>
 </html>
