@@ -128,8 +128,13 @@ const countryEls = new Map();
 
 function drawArc(from, to) {
   if (!from || !to) return;
-  const mx = (from[0] + to[0]) / 2;
   const dist = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  if (dist < 2) {
+    worldArc.setAttribute('d', '');
+    peerDot.setAttribute('opacity', '0');
+    return;
+  }
+  const mx = (from[0] + to[0]) / 2;
   const lift = Math.min(72, Math.max(18, dist * 0.28));
   const my = Math.min(from[1], to[1]) - lift;
   worldArc.setAttribute('d', `M ${from[0]} ${from[1]} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${to[0]} ${to[1]}`);
@@ -299,12 +304,12 @@ const DIFF_SAMPLES = {
       '      lines.append(f"CREATE TABLE {table} (")',
     ].join('\n'),
     after: [
-      '  def _quote_if_reserved(name: str) -> str:',
-      '+     return f\'"{name}"\' if name in SQL_RESERVED else name',
-      '+     table = _quote_if_reserved(to_snake(model.name))',
-      '      lines.append(f"CREATE TABLE {table} (")',
+      '+ def _quote_if_reserved(name: str) -> str:',
+      '+     return f\'"{name}"\' if name.lower() in SQL_RESERVED else name',
+      '+ table = _quote_if_reserved(to_snake(model.name))',
+      '  lines.append(f"CREATE TABLE {table} (")',
     ].join('\n'),
-    meta: 'Risk 1/100 · +15 / -1 · Live OpenRouter (cp-751817ae)',
+    meta: 'Risk 1/100 · +15/-1 · cp-751817ae (honest [UNRESOLVED])',
   },
   discount: {
     before: [
@@ -318,7 +323,7 @@ const DIFF_SAMPLES = {
       '+     return round(max(0.0, price * (1 - pct / 100)), 2)',
       '      # apply_discount(50, 150) => 0.0    PASS',
     ].join('\n'),
-    meta: 'Risk 0/100 · +2 / -1 · Verified RED → GREEN',
+    meta: 'Risk 0/100 · +2/-1 · Bench demo RED → GREEN',
   },
 };
 
@@ -359,7 +364,7 @@ const TRACE_DATA = {
     { label: 'repro_written', left: 6, width: 22, ms: 31201, tok: '4139 tok', cls: 'span-lime', note: 'nemotron-3.5-super-vl:free wrote failing pytest' },
     { label: 'repro_verified_red', left: 26, width: 10, ms: 1165, tok: '1 fail', cls: 'span-amber', note: 'Gate confirmed bug fails BEFORE patching' },
     { label: 'patch_applied #1', left: 34, width: 42, ms: 115469, tok: '9843 tok', cls: 'span-lime', note: 'Attempt 1 edited src/schema_bridge/generator.py' },
-    { label: 'patch_applied #2', left: 74, width: 26, ms: 64664, tok: '6383 tok', cls: 'span-dark', note: 'Attempt 2 self-heal — diff risk 1/100 LOW' },
+    { label: 'patch_applied #2', left: 74, width: 26, ms: 64664, tok: '6383 tok', cls: 'span-dark', note: 'Attempt 2 self-heal — 1 test left, reported [UNRESOLVED]' },
   ],
   demo: [
     { label: 'context_packed', left: 0, width: 14, ms: 2, tok: '55 ctx', cls: 'span-blue', note: 'Packed 2/2 files within budget' },
@@ -415,7 +420,7 @@ document.querySelectorAll('.trace-btn').forEach((btn) => {
 const SCHEMA_SNIPPETS = {
   py: `class Order(BaseModel):\n    id: int\n    amount: float\n    paid: bool`,
   ts: `export interface Order {\n  id: number;\n  amount: number;\n  paid: boolean;\n}`,
-  sql: `CREATE TABLE order (\n  id INTEGER PRIMARY KEY,\n  amount REAL NOT NULL,\n  paid BOOLEAN NOT NULL\n);`,
+  sql: `CREATE TABLE order (\n  id INTEGER PRIMARY KEY NOT NULL,\n  amount REAL NOT NULL,\n  paid BOOLEAN NOT NULL\n);`,
 };
 const schemaCode = document.getElementById('schema-code');
 schemaCode.textContent = SCHEMA_SNIPPETS.py;
@@ -460,7 +465,7 @@ const CASE_STUDIES = {
     title: 'eval-studio',
     problem: 'Prompt edits, chunking tweaks, and model swaps often ship on vibes without regression evidence.',
     highlights: [
-      'Combines synthetic Q&A/adversarial dataset generation, prompt A/B regression diffs, and hybrid BM25 + TF-IDF + RRF retrieval benchmarks.',
+      'Combines synthetic Q&A/adversarial dataset generation, prompt A/B regression diffs (33.3% → 100% on the built-in offline demo suite), and hybrid BM25 + TF-IDF + RRF retrieval benchmarks.',
       'Includes HalluGuard symbolic/numeric groundedness checks and cost-saving per-difficulty model routing.',
     ],
     snippet: 'evalstudio dataset | promptlab | rag | hallu | router',
