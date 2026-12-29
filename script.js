@@ -626,73 +626,9 @@ document.querySelectorAll('[data-open-case]').forEach((el) => {
 document.getElementById('drawer-close').addEventListener('click', closeCase);
 drawerBackdrop.addEventListener('click', closeCase);
 
-// 8. Ctrl+K Command Palette
-const palette = document.getElementById('palette');
-const paletteBackdrop = document.getElementById('palette-backdrop');
-const paletteInput = document.getElementById('palette-input');
-const paletteList = document.getElementById('palette-list');
-
-const COMMANDS = [
-  { label: 'Inspect ControlPlane Case Study', hint: 'DRAWER', action: () => openCase('control-plane') },
-  { label: 'Inspect PatchPilot Case Study', hint: 'DRAWER', action: () => openCase('patch-pilot') },
-  { label: 'Inspect eval-studio Suite', hint: 'DRAWER', action: () => openCase('eval-studio') },
-  { label: 'Inspect agent-forge Suite', hint: 'DRAWER', action: () => openCase('agent-forge') },
-  { label: 'Inspect repo-pilot Suite', hint: 'DRAWER', action: () => openCase('repo-pilot') },
-  { label: 'Inspect api-forge Suite', hint: 'DRAWER', action: () => openCase('api-forge') },
-  { label: 'Open Krona Web (Live PWA)', hint: 'LINK', action: () => window.open('https://nilesisdabest.github.io/krona-web/', '_blank') },
-  { label: 'Open GitHub Profile', hint: 'LINK', action: () => window.open('https://github.com/NilesIsDaBest', '_blank') },
-  { label: 'Open LinkedIn Profile', hint: 'LINK', action: () => window.open('https://www.linkedin.com/in/neelsai-t-r/', '_blank') },
-  { label: 'Toggle Light / Dark Studio Theme', hint: 'THEME', action: toggleTheme },
-  {
-    label: 'Copy Portfolio URL',
-    hint: 'COPY',
-    action: () => navigator.clipboard?.writeText('https://nilesisdabest.github.io/').then(() => showToast('Copied portfolio URL')),
-  },
-];
-
-function renderPalette(q = '') {
-  const query = q.toLowerCase().trim();
-  const filtered = COMMANDS.filter((c) => c.label.toLowerCase().includes(query) || c.hint.toLowerCase().includes(query));
-  paletteList.innerHTML = '';
-  filtered.forEach((cmd) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'palette-item';
-    btn.innerHTML = `<span>${cmd.label}</span><span>${cmd.hint}</span>`;
-    btn.addEventListener('click', () => {
-      closePalette();
-      cmd.action();
-    });
-    paletteList.appendChild(btn);
-  });
-}
-
-function openPalette() {
-  paletteInput.value = '';
-  renderPalette();
-  paletteBackdrop.hidden = false;
-  palette.hidden = false;
-  paletteInput.focus();
-}
-
-function closePalette() {
-  palette.hidden = true;
-  paletteBackdrop.hidden = true;
-}
-
-document.getElementById('open-palette').addEventListener('click', openPalette);
-paletteBackdrop.addEventListener('click', closePalette);
-paletteInput.addEventListener('input', (e) => renderPalette(e.target.value));
-
+// 8. Escape closes Case Study drawer
 window.addEventListener('keydown', (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-    e.preventDefault();
-    if (palette.hidden) openPalette();
-    else closePalette();
-  } else if (e.key === 'Escape') {
-    closePalette();
-    closeCase();
-  }
+  if (e.key === 'Escape') closeCase();
 });
 
 // 9. Toast Helper

@@ -64,9 +64,9 @@ html[data-theme="dark"] body {
 }
 
 .page-wrap {
-  max-width: 1180px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 20px 20px 44px;
+  padding: 20px 24px 44px;
 }
 
 /* Top Utility Bar */
@@ -230,33 +230,74 @@ html[data-theme="dark"] .corner-btn .icon-sun { display: block; }
 }
 
 .hero-tile {
-  background: var(--tile);
-  border-top: 4px solid var(--cobalt);
+  background:
+    linear-gradient(135deg, #1d4ed8 0%, #4f46e5 58%, #0f172a 100%);
+  color: #f8fafc;
+  border-color: #3b59d8;
 }
 
 html[data-theme="dark"] .hero-tile {
-  background: var(--tile);
-  border-color: var(--border);
-  border-top: 4px solid var(--lime);
+  background:
+    linear-gradient(135deg, #172554 0%, #312e81 58%, #090d16 100%);
+  border-color: #3730a3;
 }
 
-.hero-role {
-  margin: 12px 0 8px;
-  font-family: var(--font-display);
-  font-size: clamp(19px, 2.2vw, 24px);
-  font-weight: 600;
-  background: linear-gradient(90deg, #1d4ed8, #7c3aed);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  letter-spacing: -0.02em;
+.hero-tile .corner-btn {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #fff;
 }
 
-html[data-theme="dark"] .hero-role {
-  background: linear-gradient(90deg, #93c5fd, #a3e635);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.hero-tile .corner-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: #fff;
+  color: #fff;
+}
+
+.hero-tile .hero-role {
+  color: #bef264;
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+}
+
+.hero-tile .hero-desc {
+  color: rgba(241, 245, 249, 0.85);
+}
+
+.hero-bottom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+.hero-tile .pill-btn.solid {
+  background: #a3e635;
+  color: #142304;
+  border-color: #a3e635;
+}
+
+.hero-tile .pill-btn.solid:hover {
+  background: #bef264;
+}
+
+.hero-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.hero-tags span {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #f1f5f9;
 }
 
 .hero-desc {
@@ -1430,6 +1471,30 @@ html[data-theme="dark"] .research-tile .research-tag { color: #34d399; }
   font-family: var(--font-mono);
   font-size: 11px;
   color: var(--muted);
+}
+
+/* Subtle ambient geometric backdrop — zero flat void */
+.hero-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+  background-size: 20px 20px;
+  mask-image: linear-gradient(125deg, transparent 32%, black 100%);
+  -webkit-mask-image: linear-gradient(125deg, transparent 32%, black 100%);
+  pointer-events: none;
+}
+
+.hero-copy,
+.hero-bottom-row,
+.corner-btn {
+  position: relative;
+  z-index: 1;
+}
+
+.corner-btn {
+  position: absolute;
 }
 
 .toast {

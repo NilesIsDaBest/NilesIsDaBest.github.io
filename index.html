@@ -19,7 +19,7 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=2" />
+    <link rel="stylesheet" href="styles.css?v=3" />
   </head>
   <body>
     <div class="page-wrap">
@@ -30,10 +30,6 @@
           <span class="mono">NILESISDABEST.GITHUB.IO</span>
         </a>
         <div class="util-right">
-          <button type="button" class="util-pill cmd-trigger" id="open-palette" aria-label="Open command palette">
-            <span class="mono">Ctrl K</span>
-            <span class="util-dim">Quick jump</span>
-          </button>
           <a href="#contact" class="util-pill status-pill">
             <span class="lime-dot"></span>
             <span>AVAILABLE FOR WORK</span>
@@ -69,10 +65,17 @@
             </p>
           </div>
 
-          <div class="hero-actions">
+          <div class="hero-bottom-row">
             <button type="button" class="pill-btn solid" id="explore-work-btn">
               Explore Work <span>→</span>
             </button>
+            <div class="hero-tags mono">
+              <span>Python</span>
+              <span>FastAPI</span>
+              <span>React/TS</span>
+              <span>Agents</span>
+              <span>Evals</span>
+            </div>
           </div>
         </section>
 
@@ -335,7 +338,7 @@
 
       <footer class="footer">
         <span>© <span id="year"></span> Neelsai T R</span>
-        <span class="mono">Built with vanilla HTML/CSS/JS · Zero trackers · Press Ctrl+K anytime</span>
+        <span class="mono">Vanilla HTML/CSS/JS · Zero trackers · Hosted on GitHub Pages</span>
       </footer>
     </div>
 
@@ -353,20 +356,8 @@
       <div class="drawer-foot" id="drawer-foot"></div>
     </aside>
 
-    <!-- Ctrl+K Command Palette -->
-    <div class="palette-backdrop" id="palette-backdrop" hidden></div>
-    <div class="palette" id="palette" role="dialog" aria-modal="true" aria-label="Quick command palette" hidden>
-      <input
-        type="text"
-        id="palette-input"
-        placeholder="Jump to a project, toggle theme, or copy links…"
-        autocomplete="off"
-      />
-      <div class="palette-list" id="palette-list"></div>
-    </div>
-
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-    <script src="script.js"></script>
+    <script src="script.js?v=3"></script>
   </body>
 </html>
