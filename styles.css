@@ -1185,13 +1185,84 @@ html[data-theme="dark"] .step-idx {
 
 .drawer-code {
   margin: 0;
-  padding: 12px;
+  padding: 12px 14px;
   border-radius: 12px;
-  background: #111110;
+  background: #0d0d0c;
+  border: 1px solid #262623;
   color: #e7e5e0;
   font-family: var(--font-mono);
   font-size: 11.5px;
-  overflow-x: auto;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-x: hidden;
+}
+
+.work-index-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.work-index-item {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--tile-soft);
+  color: var(--ink);
+  text-align: left;
+  text-decoration: none;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.work-index-item:hover {
+  border-color: var(--ink);
+  transform: translateX(2px);
+}
+
+.work-index-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.work-index-main strong {
+  font-family: var(--font-display);
+  font-size: 15px;
+}
+
+.work-index-main span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.work-index-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.drawer-back-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+  margin-bottom: 4px;
+}
+
+.drawer-back-btn:hover {
+  color: var(--ink);
 }
 
 .drawer-foot {

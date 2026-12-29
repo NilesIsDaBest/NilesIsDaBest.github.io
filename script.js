@@ -529,10 +529,57 @@ const drawerKicker = document.getElementById('drawer-kicker');
 const drawerBody = document.getElementById('drawer-body');
 const drawerFoot = document.getElementById('drawer-foot');
 
-function openCase(id) {
+function openWorkIndex() {
+  const items = [
+    { id: 'control-plane', name: 'ControlPlane', sub: 'FastAPI + React/TS + SSE command center', tag: 'FLAGSHIP' },
+    { id: 'patch-pilot',   name: 'PatchPilot',   sub: 'Repro-first issue-to-PR engine & rollback', tag: 'FLAGSHIP' },
+    { id: 'eval-studio',   name: 'eval-studio',  sub: 'Datasets, prompt A/B, RAG bench & routing', tag: '5 MODULES' },
+    { id: 'agent-forge',   name: 'agent-forge',  sub: 'Builder, tool firewall, flamegraph & cache', tag: '4 MODULES' },
+    { id: 'repo-pilot',    name: 'repo-pilot',   sub: 'AST packing, diff risk & parallel review', tag: '3 MODULES' },
+    { id: 'api-forge',     name: 'api-forge',    sub: 'JSON → Pydantic / TS / SQL & contract tests', tag: '2 MODULES' },
+  ];
+  drawerKicker.textContent = 'ALL SELECTED WORK · 7 PUBLIC PROJECTS';
+  drawerTitle.textContent = 'Explore Work';
+  drawerBody.innerHTML = `
+    <div class="work-index-list">
+      ${items
+        .map(
+          (it) => `
+        <button type="button" class="work-index-item" data-index-open="${it.id}">
+          <div class="work-index-main">
+            <strong>${it.name}</strong>
+            <span>${it.sub}</span>
+          </div>
+          <span class="work-index-meta">${it.tag} →</span>
+        </button>`
+        )
+        .join('')}
+      <a class="work-index-item" href="https://nilesisdabest.github.io/krona-web/" target="_blank" rel="noreferrer">
+        <div class="work-index-main">
+          <strong>Krona Web</strong>
+          <span>Local-first expense tracker &amp; receipt OCR PWA</span>
+        </div>
+        <span class="work-index-meta">LIVE APP ↗</span>
+      </a>
+    </div>
+  `;
+  drawerBody.querySelectorAll('[data-index-open]').forEach((btn) => {
+    btn.addEventListener('click', () => openCase(btn.dataset.indexOpen, true));
+  });
+  drawerFoot.innerHTML = `
+    <a class="pill-btn solid" href="https://github.com/NilesIsDaBest" target="_blank" rel="noreferrer">All 13 Public Repos ↗</a>
+  `;
+  drawerBackdrop.hidden = false;
+  drawer.classList.add('open');
+  drawer.setAttribute('aria-hidden', 'false');
+}
+
+function openCase(id, fromIndex = false) {
   const cs = CASE_STUDIES[id];
   if (!cs) return;
-  drawerKicker.textContent = cs.kicker;
+  drawerKicker.innerHTML = fromIndex
+    ? `<button type="button" class="drawer-back-btn" id="drawer-back">← All Work</button> · ${cs.kicker}`
+    : cs.kicker;
   drawerTitle.textContent = cs.title;
   drawerBody.innerHTML = `
     <div class="drawer-section">
@@ -558,10 +605,14 @@ function openCase(id) {
         `<a class="pill-btn ${l.primary ? 'solid' : 'outline'}" href="${l.href}" target="_blank" rel="noreferrer">${l.label}</a>`
     )
     .join('');
+  const backBtn = document.getElementById('drawer-back');
+  if (backBtn) backBtn.addEventListener('click', openWorkIndex);
   drawerBackdrop.hidden = false;
   drawer.classList.add('open');
   drawer.setAttribute('aria-hidden', 'false');
 }
+
+document.getElementById('explore-work-btn').addEventListener('click', openWorkIndex);
 
 function closeCase() {
   drawer.classList.remove('open');
