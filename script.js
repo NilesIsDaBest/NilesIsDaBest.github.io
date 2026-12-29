@@ -97,14 +97,20 @@ function partsInZone(date, timeZone) {
     map[part.type] = Number(part.value);
   }
   const h = map.hour % 24;
+  const h12 = h % 12 || 12;
   return {
     h,
     m: map.minute,
     s: map.second,
     ampm: h >= 12 ? 'PM' : 'AM',
     dayKey: Date.UTC(map.year, map.month - 1, map.day),
-    str: `${String(h).padStart(2, '0')}:${String(map.minute).padStart(2, '0')}`,
+    str: `${h12}:${String(map.minute).padStart(2, '0')}`,
   };
+}
+
+function anchorPoint(country) {
+  if (country.id === '840') return [115.1, 95.3]; // San Francisco (PT)
+  return [country.cx, country.cy];
 }
 
 const worldCountriesGroup = document.getElementById('world-countries');
@@ -179,7 +185,7 @@ function updateClocks() {
   }
 
   if (worldData) {
-    drawArc(worldData.india, [active.cx, active.cy]);
+    drawArc(worldData.india, anchorPoint(active));
   }
 
   const isPreview = previewOffsetMin !== 0;
@@ -210,10 +216,15 @@ function positionTooltip(e, country) {
 }
 
 function refreshCountryClasses() {
+  const hoveringOther = hoveredCountry && selectedCountry && hoveredCountry.id !== selectedCountry.id;
   countryEls.forEach((el, id) => {
-    el.classList.toggle('is-home', id === '356');
-    el.classList.toggle('is-selected', selectedCountry && selectedCountry.id === id && id !== '356');
-    el.classList.toggle('is-hover', hoveredCountry && hoveredCountry.id === id && id !== '356');
+    const isHome = id === '356';
+    const isSelected = Boolean(selectedCountry && selectedCountry.id === id && !isHome);
+    const isHover = Boolean(hoveredCountry && hoveredCountry.id === id && !isHome);
+    el.classList.toggle('is-home', isHome);
+    el.classList.toggle('is-selected', isSelected);
+    el.classList.toggle('is-dimmed', isSelected && Boolean(hoveringOther));
+    el.classList.toggle('is-hover', isHover);
   });
 }
 
@@ -300,30 +311,30 @@ const DIFF_SAMPLES = {
     before: [
       '  for model in models.values():',
       '-     table = to_snake(model.name)',
-      '      # Fails in SQLite/PG if "order"',
-      '      lines.append(f"CREATE TABLE {table} (")',
+      '      # Fails if table is "order"',
+      '      lines.append(f"CREATE TABLE {table}")',
     ].join('\n'),
     after: [
-      '+ def _quote_if_reserved(name: str) -> str:',
-      '+     return f\'"{name}"\' if name.lower() in SQL_RESERVED else name',
-      '+ table = _quote_if_reserved(to_snake(model.name))',
-      '  lines.append(f"CREATE TABLE {table} (")',
+      '+ def _quote(name: str) -> str:',
+      '+     if name.lower() in SQL_RESERVED:',
+      '+         return f\'"{name}"\'',
+      '+ table = _quote(to_snake(model.name))',
     ].join('\n'),
-    meta: 'Risk 1/100 · +15/-1 · cp-751817ae (honest [UNRESOLVED])',
+    meta: 'Risk 1/100 · +15/-1 · [UNRESOLVED]',
   },
   discount: {
     before: [
       '  def apply_discount(price, percent):',
-      '-     return round(price * (1 - percent / 100), 2)',
-      '      # apply_discount(50, 150) => -25.0  FAIL',
+      '-     return round(price*(1-percent/100), 2)',
+      '      # (50, 150) => -25.0  FAIL',
     ].join('\n'),
     after: [
       '  def apply_discount(price, percent):',
       '+     pct = max(0.0, min(100.0, percent))',
-      '+     return round(max(0.0, price * (1 - pct / 100)), 2)',
-      '      # apply_discount(50, 150) => 0.0    PASS',
+      '+     return round(max(0, price*(1-pct/100)), 2)',
+      '      # (50, 150) => 0.0    PASS',
     ].join('\n'),
-    meta: 'Risk 0/100 · +2/-1 · Bench demo RED → GREEN',
+    meta: 'Risk 0/100 · +2/-1 · RED → GREEN',
   },
 };
 
@@ -381,30 +392,31 @@ function renderTrace(key) {
   flameCanvas.innerHTML = '';
   const spans = TRACE_DATA[key];
   spans.forEach((sp) => {
-    const row = document.createElement('div');
+    const row = document.createElement('button');
+    row.type = 'button';
     row.className = 'flame-row';
-    const bar = document.createElement('button');
-    bar.type = 'button';
-    bar.className = `flame-span ${sp.cls}`;
-    bar.style.left = `${sp.left}%`;
-    bar.style.width = `${Math.max(sp.width, 18)}%`;
     const durStr = sp.ms >= 1000 ? `${(sp.ms / 1000).toFixed(1)}s` : `${sp.ms}ms`;
-    bar.innerHTML = `<span>${sp.label}</span><span>${durStr}</span>`;
+    row.innerHTML = `
+      <span class="flame-name">${sp.label}</span>
+      <span class="flame-track">
+        <span class="flame-bar-fill ${sp.cls}" style="left:${sp.left}%;width:${Math.max(sp.width, 6)}%"></span>
+      </span>
+      <span class="flame-dur">${durStr}</span>
+    `;
     const show = () => {
-      flameCanvas.querySelectorAll('.flame-span').forEach((el) => el.classList.remove('active'));
-      bar.classList.add('active');
+      flameCanvas.querySelectorAll('.flame-row').forEach((el) => el.classList.remove('active'));
+      row.classList.add('active');
       flameReadout.textContent = `${sp.label} · ${durStr} · ${sp.tok} — ${sp.note}`;
     };
-    bar.addEventListener('mouseenter', show);
-    bar.addEventListener('focus', show);
-    bar.addEventListener('click', show);
-    row.appendChild(bar);
+    row.addEventListener('mouseenter', show);
+    row.addEventListener('focus', show);
+    row.addEventListener('click', show);
     flameCanvas.appendChild(row);
   });
   flameReadout.textContent =
     key === 'live'
-      ? 'Run cp-751817ae (OpenRouter) · 3m 35s · Hover any bar for span detail'
-      : 'Run cp-9b3fd11b (Demo) · 3.9s · Hover any bar for span detail';
+      ? 'Run cp-751817ae (OpenRouter) · 3m 35s · Hover any span for detail'
+      : 'Run cp-9b3fd11b (Demo) · 3.9s · Hover any span for detail';
 }
 renderTrace('live');
 
